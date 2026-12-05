@@ -4,35 +4,31 @@ namespace Module01_Warmup;
 
 public static class CurrencyProcessor
 {
-    // === ЧАСТЬ 1: Подход через ref и out ===
-    public static bool TryExchangeWithOut(
-        ref decimal sourceBalance,
-        ref decimal targetBalance,
-        decimal amount,
-        decimal rate,
-        out decimal fee,
+    // === ЧАСТЬ 1: Метод, объединяющий ref, in, out и передачу по значению ===
+    public static bool TryExchangeWithModifiers(
+        ref decimal sourceBalance, 
+        ref decimal targetBalance, 
+        in decimal amount, 
+        double rate, // Передача по значению (копирование 8 байт)
+        out decimal fee, 
         out decimal convertedAmount)
     {
-        // TODO: Реализовать логику списания с ref и out (как в прошлом задании)
+        // TODO: 1. Рассчитать fee (1.5% от amount) и convertedAmount (amount / (decimal)rate).
+        // TODO: 2. Проверить овердрафт: если (amount + fee > sourceBalance), сбросить out в 0m и вернуть false.
+        // TODO: 3. Если денег хватает, уменьшить sourceBalance, увеличить targetBalance и вернуть true.
+
         fee = 0m;
         convertedAmount = 0m;
         return false;
     }
 
-    // === ЧАСТЬ 2: Современный подход через Кортеж (Tuple) ===
-    // Обратите внимание: метод принимает данные по значению и возвращает сразу 4 именованных поля
+    // === ЧАСТЬ 2: Метод, возвращающий именованный Кортеж ===
     public static (bool IsSuccess, decimal SystemFee, decimal TargetAmount, decimal LeftoverBalance) CalculateExchangeWithTuple(
-        decimal sourceBalance,
-        decimal amount,
-        decimal rate)
+        decimal sourceBalance, 
+        decimal amount, 
+        double rate)
     {
-        const decimal FeePercent = 0.015m;
-
-        // TODO: 1. Рассчитать SystemFee (1.5%) и TargetAmount (amount / rate).
-        // TODO: 2. Проверить, превышает ли (amount + SystemFee) исходный sourceBalance.
-        // TODO: 3. Если превышает — вернуть кортеж, где IsSuccess = false, а остальные поля = 0m.
-        // TODO: 4. Если средств хватает — рассчитать LeftoverBalance (остаток) и вернуть заполненный кортеж.
-
+        // TODO: 4. Реализовать чистый расчет без ref/in/out. Упаковать результаты в круглые скобки и вернуть.
         return (false, 0m, 0m, sourceBalance);
     }
 }
@@ -42,31 +38,37 @@ internal class Program
     private static void Main(string[] args)
     {
         Console.OutputEncoding = System.Text.Encoding.UTF8;
-        Console.Title = "Эволюция C#: ref/out против Кортежей";
+        Console.Title = "Управление памятью: все типы параметров и Tuples";
 
-        // Локальные счета для Теста №1 (Модификаторы)
+        double currentExchangeRate = 95.5; // Тип double (8 байт)
+
+        // Данные для Теста №1
         decimal rub1 = 15000m;
         decimal usd1 = 0m;
-        decimal rate = 95.5m;
 
-        Console.WriteLine("=== ТЕСТ 1: Использование ref и out ===");
-        if (CurrencyProcessor.TryExchangeWithOut(ref rub1, ref usd1, 9550m, rate, out decimal fee1, out decimal conv1))
+        Console.WriteLine("=== ТЕСТ 1: Использование модификаторов параметров ===");
+        if (CurrencyProcessor.TryExchangeWithModifiers(ref rub1, ref usd1, 9550m, currentExchangeRate, out decimal fee1, out decimal conv1))
         {
-            Console.WriteLine($"[OUT] Успех. Комиссия: {fee1:N2} ₽, Зачислено: {conv1:N2} $");
-            Console.WriteLine($"Балансы в Main изменены -> RUB: {rub1:N2} ₽, USD: {usd1:N2} $");
+            Console.WriteLine($"[OUT] Успех! Комиссия (out): {fee1:N2} ₽, Зачислено (out): {conv1:N2}");
+            Console.WriteLine($"Счета в Main обновлены -> RUB: {rub1:N2} ₽, USD: {usd1:N2}");
         }
 
         Console.WriteLine("\n------------------------------------------------\n");
 
-        // Локальные счета для Теста №2 (Кортежи)
+        // Данные для Теста №2
         decimal rub2 = 15000m;
         decimal usd2 = 0m;
 
         Console.WriteLine("=== ТЕСТ 2: Использование именованного кортежа ===");
-
-        // TODO: 5. Вызвать метод CalculateExchangeWithTuple, передав значения rub2, 9550m, rate.
-        // Принять результат в одну переменную-кортеж (через var) или деконструировать её.
-        // TODO: 6. На основе флага IsSuccess обновить переменные rub2 и usd2 вручную в Main и вывести отчет.
+        var result = CurrencyProcessor.CalculateExchangeWithTuple(rub2, 9550m, currentExchangeRate);
+        
+        if (result.IsSuccess)
+        {
+            rub2 = result.LeftoverBalance;
+            usd2 += result.TargetAmount;
+            Console.WriteLine($"[TUPLE] Успех! Комиссия: {result.SystemFee:N2} ₽, Зачислено: {result.TargetAmount:N2}");
+            Console.WriteLine($"Счета в Main обновлены -> RUB: {rub2:N2} ₽, USD: {usd2:N2}");
+        }
 
         Console.ReadLine();
     }
