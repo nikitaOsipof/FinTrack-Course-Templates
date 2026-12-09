@@ -24,7 +24,7 @@
 
 ### 🛠️ Стартовый шаблон кода
 
-#### 📄 Файл `Models/Account.cs` (Базовый класс)
+#### 📄 Файл `Models/AccountB.cs` (Базовый класс)
 ```csharp
 using System;
 using System.Collections.Generic;
