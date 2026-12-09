@@ -12,7 +12,7 @@ public class Account
     public string Title { get; set; }
     
     // Баланс защищен инкапсуляцией — извне его изменить нельзя, только прочитать
-    public decimal Balance { get; private set; } [4.4]
+    public decimal Balance { get; private set; }
 
     public Account(string title, decimal initialBalance)
     {
